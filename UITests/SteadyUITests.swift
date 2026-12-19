@@ -182,6 +182,22 @@ final class SteadyUITests: XCTestCase {
         XCTAssertEqual(padText, "The")
     }
 
+    // The pad is a chat with yourself: Return sends, the box empties, and
+    // the message becomes a bubble.
+    func testReturnSendsTheDraftAsAChatBubble() {
+        typeKeys("the")
+        app.buttons["Send"].firstMatch.tap()
+        XCTAssertEqual(padText, "Start typing…")
+        let bubble = app.buttons.matching(identifier: "chatBubble").firstMatch
+        XCTAssertTrue(bubble.waitForExistence(timeout: 5), "no chat bubble after sending")
+        XCTAssertEqual(bubble.label, "The")
+
+        // A second message stacks under the first.
+        typeKeys("ok")
+        app.buttons["Send"].firstMatch.tap()
+        XCTAssertEqual(app.buttons.matching(identifier: "chatBubble").count, 2)
+    }
+
     // Autocapitalisation: shift is up for the first letter only, and comes
     // back down for the next word.
     func testAutocapitalisationLiftsOnlyTheFirstLetter() {

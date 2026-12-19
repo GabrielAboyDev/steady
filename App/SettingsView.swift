@@ -29,6 +29,7 @@ struct SettingsView: View {
                         ResizePreviewRow(
                             keyScales: previewController.keyScales,
                             topScale: previewController.topScale,
+                            keyTiers: previewController.keyTiers,
                             colorVision: store.settings.colorVision,
                             highlightNextLetter: store.settings.nextLetterHighlight
                         )
@@ -139,6 +140,7 @@ struct SettingsView: View {
                             ResizePreviewRow(
                                 keyScales: previewController.keyScales,
                                 topScale: previewController.topScale,
+                                keyTiers: previewController.keyTiers,
                                 colorVision: store.settings.colorVision,
                                 highlightNextLetter: store.settings.nextLetterHighlight
                             )
@@ -277,11 +279,12 @@ struct SettingsView: View {
 
     private var voiceDisplayName: String {
         guard let identifier = store.settings.ttsVoiceIdentifier,
-            let voice = AVSpeechSynthesisVoice(identifier: identifier)
+            let voice = AVSpeechSynthesisVoice(identifier: identifier),
+            voice.soundsNatural
         else {
-            return "System Default"
+            return "Automatic"
         }
-        return voice.name
+        return voice.displayName
     }
 
     private func settingLabel(_ title: String, detail: String) -> some View {
@@ -313,6 +316,7 @@ struct ResizePreviewRow: View {
 
     let keyScales: [Character: KeyScale]
     let topScale: Double
+    var keyTiers: [Character: KeyTier] = [:]
     var colorVision: ColorVisionMode = .standard
     var highlightNextLetter: Bool = true
 
@@ -328,8 +332,11 @@ struct ResizePreviewRow: View {
                     let scale = scales[index]
                     let width = total > 0 ? geometry.size.width * (scale / total) : 0
                     let isPossible = keyScales[key]?.isPossible ?? true
-                    let tier = KeyTier.forScale(scale, isPossible: isPossible, topScale: topScale)
-                        .effective(highlightNextLetter: highlightNextLetter)
+                    let rawTier =
+                        keyTiers[key]
+                        ?? KeyTier.forScale(scale, isPossible: isPossible, topScale: topScale)
+                    let tier = rawTier.effective(highlightNextLetter: highlightNextLetter)
+                    let isFaded = !isPossible || (highlightNextLetter && rawTier == .impossible)
 
                     Text(String(key))
                         .font(
@@ -344,7 +351,7 @@ struct ResizePreviewRow: View {
                                 .fill(palette.face(tier))
                                 .padding(.horizontal, 1.5)
                         )
-                        .opacity(isPossible ? 1 : 0.34)
+                        .opacity(isFaded ? 0.34 : 1)
                 }
             }
             .frame(width: geometry.size.width, height: 44, alignment: .bottom)

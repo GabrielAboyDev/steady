@@ -39,6 +39,11 @@ final class PredictionController: ObservableObject {
     /// most-likely key for emphasis.
     private(set) var topScale: Double = 1.0
 
+    /// How likely each letter is to come next, for tinting. Separate from
+    /// `keyScales` so the highlight works with resizing off. Empty when there
+    /// is nothing to predict from.
+    private(set) var keyTiers: [Character: KeyTier] = [:]
+
     /// How many words to ask the engine for: three pages of three. Past that
     /// the ranking is weak enough that paging further is not worth the tap.
     static let suggestionLimit = 9
@@ -94,9 +99,24 @@ final class PredictionController: ObservableObject {
         }
 
         // Key scales. An empty prefix still resizes by first-letter frequency.
-        let scales = engine.keyScales(forPrefix: prefix, config: resizeConfig)
-        keyScales = scales
-        topScale = scales.values.filter(\.isPossible).map(\.scale).max() ?? 1.0
+        // With resizing off the keys carry no prediction at all. The engine
+        // would still mark letters impossible at scale 1.0, and the keyboard
+        // fades those to 34%, which reads as highlighting the rest.
+        if settings.resizeStrength == .off {
+            resetToUniform()
+        } else {
+            let scales = engine.keyScales(forPrefix: prefix, config: resizeConfig)
+            keyScales = scales
+            topScale = scales.values.filter(\.isPossible).map(\.scale).max() ?? 1.0
+        }
+
+        // Tints are worked out on their own scales, so the highlight does not
+        // depend on whether (or how) the keys resize.
+        let likelihood = engine.keyScales(forPrefix: prefix, config: likelihoodConfig)
+        let topLikelihood = likelihood.values.filter(\.isPossible).map(\.scale).max() ?? 1.0
+        keyTiers = likelihood.mapValues {
+            KeyTier.forScale($0.scale, isPossible: $0.isPossible, topScale: topLikelihood)
+        }
 
         // Chips. More than fit on screen: the bar shows three at a time and
         // the rest are a swipe or an arrow-tap away.
@@ -181,7 +201,23 @@ final class PredictionController: ObservableObject {
         }
     }
 
+    /// The scales the tints are classified from: the chosen strength's range
+    /// with growth always on and nothing hidden, so "Enlarge likely keys",
+    /// "Hide impossible keys" and resize strength Off change only the keys'
+    /// size, never their colour. Off borrows medium's range.
+    private var likelihoodConfig: KeyResizeConfig {
+        switch settings.resizeStrength {
+        case .off, .medium:
+            return KeyResizeConfig(
+                aggressiveness: 0.5, hideImpossibleKeys: false, minScale: 0.5, maxScale: 1.35)
+        case .aggressive:
+            return KeyResizeConfig(
+                aggressiveness: 0.9, hideImpossibleKeys: false, minScale: 0.5, maxScale: 1.9)
+        }
+    }
+
     private func resetToUniform() {
+        keyTiers = [:]
         keyScales = Dictionary(
             uniqueKeysWithValues: KeyLayout.allLetters.map {
                 ($0, KeyScale(key: $0, scale: 1.0, isPossible: true))

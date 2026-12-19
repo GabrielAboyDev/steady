@@ -74,6 +74,10 @@ struct KeyboardSurface: View {
     /// When set, replaces the return key's default behaviour — see
     /// `ReturnKeyOverride`.
     var returnKeyOverride: ReturnKeyOverride?
+    /// What Return does in place of a newline — the Practice chat sends with
+    /// it. Unlike `returnKeyOverride` this runs after the read-before-Return
+    /// gate, so Blind mode still hears the message first.
+    var onReturn: (() -> Void)?
     /// Whether speech can be heard here. The practice pad always can; the
     /// extension only once the user has granted Allow Full Access, since iOS
     /// lets no keyboard start an audio session without it. While Blind mode
@@ -400,6 +404,7 @@ struct KeyboardSurface: View {
         return DynamicKeyboardView(
             keyScales: controller.keyScales,
             topScale: controller.topScale,
+            keyTiers: controller.keyTiers,
             isStaticFallback: controller.isStaticFallback,
             colorVision: store.settings.colorVision,
             highlightNextLetter: store.settings.nextLetterHighlight,
@@ -448,7 +453,13 @@ struct KeyboardSurface: View {
             return
         }
         guard needsReadback else {
-            insert("\n")
+            if let onReturn {
+                keyFeedback(into: activeSink)
+                onReturn()
+                refresh()
+            } else {
+                insert("\n")
+            }
             return
         }
         let sentence = sentenceBeforeReturn

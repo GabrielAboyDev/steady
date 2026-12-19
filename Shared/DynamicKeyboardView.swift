@@ -18,6 +18,9 @@ struct DynamicKeyboardView: View {
 
     let keyScales: [Character: KeyScale]
     let topScale: Double
+    /// Each letter's likelihood tier, for tinting. A key missing from it falls
+    /// back to a tier read off its scale.
+    var keyTiers: [Character: KeyTier] = [:]
     /// True in secure fields: render a plain, uniform layout.
     let isStaticFallback: Bool
     /// Which colour vision to tint the tiers for. Defaulted, so a caller that
@@ -85,6 +88,7 @@ struct DynamicKeyboardView: View {
     init(
         keyScales: [Character: KeyScale],
         topScale: Double,
+        keyTiers: [Character: KeyTier] = [:],
         isStaticFallback: Bool,
         colorVision: ColorVisionMode = .standard,
         highlightNextLetter: Bool = true,
@@ -105,6 +109,7 @@ struct DynamicKeyboardView: View {
     ) {
         self.keyScales = keyScales
         self.topScale = topScale
+        self.keyTiers = keyTiers
         self.isStaticFallback = isStaticFallback
         self.colorVision = colorVision
         self.highlightNextLetter = highlightNextLetter
@@ -282,14 +287,18 @@ struct DynamicKeyboardView: View {
             return KeyMetrics(widthWeight: 0, heightFactor: 1, tier: .impossible, opacity: 0, isHidden: true)
         }
 
-        let tier = KeyTier.forScale(scale, isPossible: isPossible, topScale: topScale)
+        let tier =
+            keyTiers[key] ?? KeyTier.forScale(scale, isPossible: isPossible, topScale: topScale)
+        // An impossible key fades when resizing says so, or when the highlight
+        // does. With both off, nothing on the keyboard reacts to the text.
+        let isFaded = !isPossible || (highlightNextLetter && tier == .impossible)
         // Height grows more gently than width so rows stay calm.
         let heightFactor = min(max(1 + (CGFloat(scale) - 1) * 0.5, 0.7), maxHeightFactor)
         return KeyMetrics(
             widthWeight: scale,
             heightFactor: heightFactor,
             tier: tier,
-            opacity: isPossible ? 1 : 0.34,
+            opacity: isFaded ? 0.34 : 1,
             isHidden: false
         )
     }

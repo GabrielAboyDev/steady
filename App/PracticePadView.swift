@@ -7,35 +7,53 @@ import SwiftUI
 struct PracticePadView: View {
 
     @EnvironmentObject private var store: SharedStore
-    @StateObject private var buffer = BufferTextSink()
+    @StateObject private var buffer = BufferTextSink(traits: PracticePadView.messageTraits)
     @StateObject private var controller = PredictionController()
     @StateObject private var composer = TextComposer()
     @StateObject private var reader = SpeechReader()
-    /// Turns the return key into a play/pause control for reading the pad's
-    /// text aloud. Local to this screen, not a persisted preference.
+    /// Speaks each message as it is sent. A tapped bubble is read either way.
+    /// Local to this screen, not a persisted preference.
     @State private var ttsEnabled = false
-    /// How much of a press-and-hold-drag's cumulative translation has already
-    /// been turned into a word scrub, mirroring the space bar trackpad's own
-    /// bookkeeping in `DynamicKeyboardView`.
-    @State private var scrubConsumed: CGFloat = 0
+    /// The conversation so far. Held in memory only — never written to the
+    /// app group — so it is gone when the app is closed.
+    @State private var messages: [ChatMessage] = []
+    /// The bubble being read aloud, so the word highlight lands on it.
+    @State private var speakingID: UUID?
+
+    struct ChatMessage: Identifiable, Equatable {
+        let id = UUID()
+        let text: String
+    }
+
+    /// A message field: Return says "send", and is off while the box is empty.
+    private static let messageTraits: InputTraits = {
+        var traits = InputTraits()
+        traits.returnKeyType = .send
+        traits.enablesReturnKeyAutomatically = true
+        return traits
+    }()
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                pad
-                Spacer(minLength: 0)
+                chat
+                draftBox
                 KeyboardSurface(
                     store: store, controller: controller, composer: composer, sink: buffer,
-                    returnKeyOverride: ttsEnabled ? returnKeyOverride : nil
+                    onReturn: send
                 )
+                // The Names and Phrases panels take all the height they are
+                // offered. They get first call on it, as they had when only a
+                // spacer sat above them; the chat keeps a strip to itself.
+                .layoutPriority(1)
             }
             .background(Theme.surfaceBase)
-            .navigationTitle("Practice")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         ttsEnabled.toggle()
-                        if !ttsEnabled { reader.stop() }
+                        if !ttsEnabled { stopSpeaking() }
                     } label: {
                         Image(systemName: ttsEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                     }
@@ -43,56 +61,119 @@ struct PracticePadView: View {
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Clear") {
+                        stopSpeaking()
+                        messages = []
                         buffer.text = ""
                         controller.refresh(context: "", isSecure: false)
                     }
-                    .disabled(buffer.text.isEmpty)
+                    .disabled(buffer.text.isEmpty && messages.isEmpty)
                 }
             }
         }
-        // Editing mid-read would desync the highlight from what's actually
-        // being spoken, so any change to the text stops playback outright.
-        .onChange(of: buffer.text) { _ in reader.stop() }
     }
 
-    /// What the return key does and shows while text-to-speech is on, built
-    /// from the reader's current state.
-    private var returnKeyOverride: ReturnKeyOverride {
-        switch reader.state {
-        case .idle:
-            return ReturnKeyOverride(
-                symbol: "play.fill", accessibilityLabel: "Read aloud",
-                isEnabled: !buffer.text.isEmpty
-            ) {
-                reader.start(text: buffer.text, voiceIdentifier: store.settings.ttsVoiceIdentifier)
-            }
-        case .reading:
-            return ReturnKeyOverride(symbol: "pause.fill", accessibilityLabel: "Pause") {
-                reader.pause()
-            }
-        case .paused:
-            return ReturnKeyOverride(symbol: "play.fill", accessibilityLabel: "Resume") {
-                reader.resume()
+    // MARK: Sending and speaking
+
+    /// Return: the draft becomes a bubble, and is spoken when voice is on.
+    private func send() {
+        let text = buffer.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        let message = ChatMessage(text: text)
+        messages.append(message)
+        buffer.text = ""
+        if ttsEnabled { speak(message) }
+    }
+
+    private func speak(_ message: ChatMessage) {
+        reader.stop()
+        speakingID = message.id
+        reader.start(text: message.text, voiceIdentifier: store.settings.ttsVoiceIdentifier)
+    }
+
+    private func stopSpeaking() {
+        reader.stop()
+        speakingID = nil
+    }
+
+    // MARK: Chat
+
+    private var chat: some View {
+        GeometryReader { geometry in
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .trailing, spacing: 8) {
+                        if messages.isEmpty {
+                            Text("Messages you send appear here.")
+                                .font(.system(size: 14))
+                                .foregroundStyle(Theme.textMuted)
+                                .frame(maxWidth: .infinity)
+                                .padding(.bottom, 12)
+                        }
+                        ForEach(messages) { message in
+                            bubble(message).id(message.id)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    // As in Messages: the conversation sits on the text box and
+                    // grows upwards, so the newest bubble is always just above
+                    // where it was typed.
+                    .frame(minHeight: geometry.size.height, alignment: .bottom)
+                }
+                .onChange(of: messages) { messages in
+                    guard let last = messages.last else { return }
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        proxy.scrollTo(last.id, anchor: .bottom)
+                    }
+                }
             }
         }
+        .frame(maxWidth: .infinity, minHeight: 110, maxHeight: .infinity)
     }
 
-    private var pad: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Type freely — watch the keys grow and shrink.")
-                .font(.system(size: 14))
-                .foregroundStyle(Theme.textSecondary)
+    private func bubble(_ message: ChatMessage) -> some View {
+        Button {
+            speak(message)
+        } label: {
+            Text(bubbleText(for: message))
+                .font(.system(size: 17))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(Theme.brand)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, 48)
+        .accessibilityIdentifier("chatBubble")
+        .accessibilityLabel(message.text)
+        .accessibilityHint("Reads this message aloud")
+    }
 
+    /// The message, with the word being spoken picked out while it is read.
+    private func bubbleText(for message: ChatMessage) -> AttributedString {
+        var attributed = AttributedString(message.text)
+        if speakingID == message.id, reader.state != .idle,
+            let wordRange = reader.currentWordRange,
+            let attributedRange = Range(wordRange, in: attributed)
+        {
+            attributed[attributedRange].foregroundColor = Theme.brandDark
+            attributed[attributedRange].backgroundColor = .white
+        }
+        return attributed
+    }
+
+    // MARK: Draft
+
+    private var draftBox: some View {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .bottom, spacing: 0) {
                 if buffer.text.isEmpty {
                     Text("Start typing…")
                         .font(.system(size: 19))
                         .foregroundStyle(Theme.textMuted)
-                } else if reader.state != .idle {
-                    // Reading: the caret gives way to a highlight over
-                    // whichever word is being spoken right now.
-                    Text(highlightedText)
-                        .font(.system(size: 19))
                 } else {
                     // Split on the real caret — not just appended at the end
                     // — so the space bar's press-and-drag trackpad has
@@ -112,26 +193,23 @@ struct PracticePadView: View {
                 Spacer(minLength: 0)
             }
             .fixedSize(horizontal: false, vertical: true)
-            // One static-text element with the plain, caret-free string —
-            // matching what a single `Text` exposed before this view split
-            // into two (one each side of the caret) — rather than the three
-            // children (before, caret, after) SwiftUI would otherwise hand
-            // VoiceOver and the UI tests that key off this identifier.
+            // One static-text element with the plain, caret-free string
+            // rather than the three children (before, caret, after) SwiftUI
+            // would otherwise hand VoiceOver and the UI tests that key off
+            // this identifier.
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isStaticText)
             .accessibilityLabel(buffer.text.isEmpty ? "Start typing…" : buffer.text)
             .accessibilityIdentifier("practicePadText")
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .background(Theme.surfaceRaised)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: Theme.cardRadius)
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .strokeBorder(Theme.ruleHairline, lineWidth: 1)
             )
-            // Press and hold the word being read, then drag, to rewind or
-            // skip ahead — a no-op whenever nothing is currently playing.
-            .gesture(scrubGesture)
 
             if !controller.isEngineAvailable {
                 Text("The bundled word list didn't load, so the keys won't resize.")
@@ -139,42 +217,7 @@ struct PracticePadView: View {
                     .foregroundStyle(Theme.negative)
             }
         }
-        .padding(16)
-    }
-
-    /// `buffer.text`, with the word `reader` is currently speaking picked out.
-    private var highlightedText: AttributedString {
-        var attributed = AttributedString(buffer.text)
-        if let wordRange = reader.currentWordRange,
-            let attributedRange = Range(wordRange, in: attributed)
-        {
-            attributed[attributedRange].foregroundColor = .white
-            attributed[attributedRange].backgroundColor = Theme.brand
-        }
-        return attributed
-    }
-
-    /// How far a drag has to travel, in points, before it counts as one word
-    /// stepped through — the same technique as the space bar's trackpad in
-    /// `DynamicKeyboardView`, just measured in words instead of characters.
-    private let scrubStep: CGFloat = 24
-
-    /// Press and hold the currently-highlighted word, then drag horizontally
-    /// to scrub playback backward or forward by whole words.
-    private var scrubGesture: some Gesture {
-        LongPressGesture(minimumDuration: 0.3)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
-            .onChanged { value in
-                guard reader.state != .idle, case .second(true, let drag?) = value else { return }
-                let unconsumed = drag.translation.width - scrubConsumed
-                let steps = Int(unconsumed / scrubStep)
-                guard steps != 0 else { return }
-                reader.seek(
-                    toWordIndex: (reader.currentWordIndex ?? 0) + steps,
-                    voiceIdentifier: store.settings.ttsVoiceIdentifier
-                )
-                scrubConsumed += CGFloat(steps) * scrubStep
-            }
-            .onEnded { _ in scrubConsumed = 0 }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
     }
 }
