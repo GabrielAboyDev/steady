@@ -53,7 +53,7 @@ SHOTS = [
     Shot("04-phrases", "A whole sentence from big targets.",
          "Fill the blanks, send the message."),
     Shot("05-conversation", "Nothing you type leaves your phone.",
-         "Every prediction runs on-device. No “Allow Full Access”."),
+         "Every prediction runs on-device. No network calls."),
     Shot("06-settings", "Three strengths. Your call.",
          "Off, Medium or Aggressive, changeable any time."),
 ]
