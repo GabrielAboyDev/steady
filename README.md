@@ -137,7 +137,8 @@ site needs — typeface included — is served from `docs/`; it makes no third-p
 For search engines the site carries `robots.txt`, `sitemap.xml`, a `404.html`, and
 JSON-LD in each page's head: a `MobileApplication` and an eight-question `FAQPage` on
 the landing page, `BreadcrumbList` plus a `HowTo` for the three enabling steps on
-support. **The FAQ answers are duplicated between the visible cards and the schema** —
+support, and `Article` plus `FAQPage` on each of the four guide pages
+(`docs/*-*.html`, linked from the landing page's Guides section). **The FAQ answers are duplicated between the visible cards and the schema** —
 edit a question and edit both, or the markup stops matching the page. Three things to
 update when a page is added: the sitemap, the footer links, and the canonical URL in
 the new page's head. `docs/social-card.png` is the `og:image`: the listing banner at
