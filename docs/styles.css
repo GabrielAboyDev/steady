@@ -602,3 +602,23 @@ kbd {
 
 /* Anchors must clear the sticky header */
 section[id], h2[id], h3[id], [id]:target { scroll-margin-top: 84px; }
+
+/* ---------- Guides ---------- */
+
+.page-head .crumbs { margin: 0 0 14px; font-size: 15px; color: var(--on-brand-2); }
+.page-head .crumbs a { color: #fff; }
+.page-head .updated { margin-top: 14px; font-size: 15px; color: rgba(255, 255, 255, .88); }
+.doc .guide-cta { margin-top: 48px; }
+.doc .guide-cta h2 { border: 0; padding: 0; margin-top: 0; }
+.cta-block .cta-sub { margin: 22px auto 0; font-size: 15px; }
+.doc .toc a, .doc .related a { display: inline-block; padding: 6px 0; }
+
+/* Whole card is the link target, so the tap area is the card, not the title */
+.guide-card { position: relative; }
+.guide-card h3 a { color: var(--text); text-decoration: none; }
+.guide-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.guide-card:hover { border-color: var(--brand); }
+.guide-card:hover h3 a { color: var(--brand); text-decoration: underline; }
+.guide-card:focus-within { outline: 3px solid var(--brand); outline-offset: 3px; }
+.guide-card h3 a:focus-visible { outline: none; }
+.guide-card .more { margin: 14px 0 0; font-weight: 600; color: var(--brand); }

@@ -7,6 +7,9 @@ submit anything for review — that stays a decision you make in Connect.
 
     scripts/upload-store-assets.py              # show what would be uploaded
     scripts/upload-store-assets.py --confirm    # actually upload
+    scripts/upload-store-assets.py --confirm --replace
+                                                # clear each set first, so the
+                                                # listing is exactly what's on disk
 
 Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_PATH in the environment.
 """
@@ -156,6 +159,17 @@ def names_in_set(kind: str, set_kind: str, set_id: str, tok: str) -> set[str]:
     """File names already on the listing, so a re-run adds rather than duplicates."""
     items = asc.request("GET", f"/v1/{set_kind}/{set_id}/{kind}?limit=50", tok=tok)
     return {i["attributes"].get("fileName") for i in items["data"]}
+
+
+def clear_set(kind: str, set_kind: str, set_id: str, tok: str) -> None:
+    """Delete every screenshot or preview in a set, so a re-shoot replaces it.
+
+    Files are matched by name otherwise, and a re-shoot keeps the names, so
+    without this an updated frame would be "kept" and never sent.
+    """
+    for item in asc.request("GET", f"/v1/{set_kind}/{set_id}/{kind}?limit=50", tok=tok)["data"]:
+        asc.request("DELETE", f"/v1/{kind}/{item['id']}", tok=tok)
+        print(f"   removed  {item['attributes'].get('fileName')}")
 
 
 def put_asset(kind: str, set_id: str, path: Path, tok: str) -> None:
@@ -311,6 +325,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--confirm", action="store_true",
                         help="actually upload; without it nothing is sent")
+    parser.add_argument("--replace", action="store_true",
+                        help="delete what is on the listing in each set before uploading")
     args = parser.parse_args()
 
     tok = asc.token()
@@ -360,6 +376,8 @@ def main() -> None:
         print(f"{target.label}")
         set_id = ensure_set(loc_id, "appScreenshotSets", "screenshotDisplayType",
                             target.screenshot_type, tok)
+        if args.replace:
+            clear_set("appScreenshots", "appScreenshotSets", set_id, tok)
         present = names_in_set("appScreenshots", "appScreenshotSets", set_id, tok)
         for shot in shots:
             if shot.name in present:
@@ -370,6 +388,8 @@ def main() -> None:
         if preview:
             preview_set = ensure_set(loc_id, "appPreviewSets", "previewType",
                                      target.preview_type, tok)
+            if args.replace:
+                clear_set("appPreviews", "appPreviewSets", preview_set, tok)
             if preview.name in names_in_set("appPreviews", "appPreviewSets", preview_set, tok):
                 print(f"   kept     {preview.name} (already on the listing)")
             else:

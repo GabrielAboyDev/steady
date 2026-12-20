@@ -203,6 +203,33 @@ final class StoreMessagesCaptureTests: XCTestCase {
         return toolbar.frame.minY >= 0
     }
 
+    /// Taps the suggestion showing `word`, so the take reads the same however
+    /// the engine happens to rank it; falls back to the first slot.
+    private func tapSuggestion(_ word: String) {
+        let chips = messages.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'suggestion-'"))
+        // The chip reads "Complete word as <word>" to VoiceOver.
+        let match = chips.matching(
+            NSPredicate(format: "label ==[c] %@ OR label ENDSWITH[c] %@", word, " as \(word)")
+        ).firstMatch
+        tapOnScreen(match.exists ? match : chips.matching(identifier: "suggestion-0").firstMatch)
+    }
+
+    /// On iPad XCUITest reports the suggestion row in the extension's own
+    /// coordinate space — y near zero — and refuses `tap()` on it. Its x is
+    /// right, and the keys report screen coordinates, so tap at the chip's x
+    /// and a fixed height above the space bar: 264pt is where the row sits on
+    /// the 13" iPad the listing is captured on.
+    private func tapOnScreen(_ element: XCUIElement) {
+        guard element.frame.minY < 0 else {
+            element.tap()
+            return
+        }
+        let space = messages.buttons["Space"].firstMatch
+        let point = CGVector(dx: element.frame.midX, dy: space.frame.midY - 264)
+        messages.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
+    }
+
     private func tapInSurface(_ element: XCUIElement, _ description: String) {
         XCTAssertTrue(element.waitForExistence(timeout: 5), "no \(description)")
         element.tap()
@@ -235,7 +262,7 @@ final class StoreMessagesCaptureTests: XCTestCase {
         capture("01-texting")
 
         // 2 — one tap on the chip finishes the word.
-        messages.buttons.matching(identifier: "suggestion-0").firstMatch.tap()
+        tapOnScreen(messages.buttons.matching(identifier: "suggestion-0").firstMatch)
         waitForDraft("meet me at the school ")
         settle(1.0)
         capture("02-one-tap")
@@ -292,11 +319,11 @@ final class StoreMessagesCaptureTests: XCTestCase {
         settle(1.5)
 
         // Beat 1: the keys reshape as the word narrows.
-        typeRun("on my w")
+        typeRun("on my wa")
         settle(1.6)
 
         // Beat 2: one tap finishes the word.
-        messages.buttons.matching(identifier: "suggestion-0").firstMatch.tap()
+        tapSuggestion("way")
         settle(1.4)
         send()
         settle(1.6)
@@ -318,7 +345,7 @@ final class StoreMessagesCaptureTests: XCTestCase {
         } else {
             typeRun("see you th")
             settle(1.4)
-            messages.buttons.matching(identifier: "suggestion-0").firstMatch.tap()
+            tapSuggestion("there")
             settle(1.2)
         }
         send()
