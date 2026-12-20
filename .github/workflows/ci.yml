@@ -95,6 +95,11 @@ jobs:
             -derivedDataPath DerivedData \
             -quiet
 
+      # StoreCaptureTests and StoreMessagesCaptureTests are excluded too: they
+      # are App Store capture tooling, not checks, and skip themselves unless
+      # STEADY_CAPTURE=1 (scripts/capture-store-assets.sh). Left in, they are
+      # skipped on every run and the skipped-test gate below fails CI.
+      #
       # ExtensionInHostAppTest is excluded above: enabling a keyboard
       # system-wide depends on simulator behaviour that differs between
       # runtimes, and it skipped itself on the runner even after the app was
@@ -119,7 +124,9 @@ jobs:
             -retry-tests-on-failure \
             -test-iterations 2 \
             -resultBundlePath TestResults.xcresult \
-            -skip-testing:SteadyUITests/ExtensionInHostAppTest
+            -skip-testing:SteadyUITests/ExtensionInHostAppTest \
+            -skip-testing:SteadyUITests/StoreCaptureTests \
+            -skip-testing:SteadyUITests/StoreMessagesCaptureTests
 
       # Nothing in CI should skip. A skip means a test quietly opted out and the
       # green tick means less than it appears.

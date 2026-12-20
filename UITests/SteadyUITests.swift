@@ -33,6 +33,17 @@ final class SteadyUITests: XCTestCase {
         }
     }
 
+    /// Scrolls the current screen until `element` is on screen and can take a
+    /// tap. `exists` alone is not enough: a Form row can be built while it
+    /// still sits under the tab bar, and a tap sent there lands on nothing.
+    /// The bound is generous so a longer Settings screen, or a shorter phone,
+    /// doesn't quietly run out of swipes.
+    private func scrollIntoView(_ element: XCUIElement, maxSwipes: Int = 15) {
+        for _ in 0..<maxSwipes where !(element.exists && element.isHittable) {
+            app.swipeUp()
+        }
+    }
+
     // US-003: the keyboard reshapes — impossible letters go away.
     func testImpossibleKeysDisappearAsTheWordNarrows() {
         XCTAssertTrue(app.buttons["q"].exists, "every letter should be available before typing")
@@ -158,8 +169,9 @@ final class SteadyUITests: XCTestCase {
         app.tabBars.buttons["Settings"].tap()
         // The form only builds the rows on screen; the toggle is below the fold.
         let toggle = app.descendants(matching: .any).matching(identifier: "blind-mode").firstMatch
-        for _ in 0..<6 where !toggle.exists { app.swipeUp() }
+        scrollIntoView(toggle)
         XCTAssertTrue(toggle.waitForExistence(timeout: 2), "the Blind mode toggle should be in Settings")
+        XCTAssertTrue(toggle.isHittable, "the Blind mode toggle should be on screen, not under the tab bar")
         // The row's centre is its label; the switch itself sits at the right edge.
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
 
