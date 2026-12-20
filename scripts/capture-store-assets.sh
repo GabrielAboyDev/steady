@@ -58,14 +58,17 @@ for device in "${DEVICES[@]}"; do
 
   # The hardware-keyboard preference is read by the Simulator app, so it has
   # to be running or no software keyboard ever appears in a host app.
-  open -a Simulator --args -CurrentDeviceUDID "$udid"
+  # Xcode 27 replaced Simulator.app with DeviceHub; open whichever exists.
+  open -a Simulator --args -CurrentDeviceUDID "$udid" 2>/dev/null \
+    || open -a "$(xcode-select -p)/../Applications/DeviceHub.app"
   sleep 8
 
   # The listing's status bar, not whatever the simulator felt like showing.
   # The clock matches the host's, so it agrees with the timestamps Messages
-  # stamps on the bubbles in the same frames.
+  # stamps on the bubbles in the same frames. 24-hour, because a bare
+  # "7:02" is read as AM, and the iPad status bar says so.
   xcrun simctl status_bar "$udid" override \
-    --time "$(date +%-I:%M)" \
+    --time "$(date +%H:%M)" \
     --batteryState discharging --batteryLevel 100 \
     --cellularMode active --cellularBars 4 \
     --wifiMode active --wifiBars 3 \
@@ -77,6 +80,13 @@ for device in "${DEVICES[@]}"; do
     -destination "platform=iOS Simulator,id=$udid" \
     -derivedDataPath build/DerivedData \
     -quiet
+
+  # The keyboard daemon reads the enabled list once, and drops any entry whose
+  # extension isn't installed yet — which on a fresh simulator is Steady. So
+  # install it now and restart kbd, or the globe key never offers it.
+  xcrun simctl install "$udid" build/DerivedData/Build/Products/Debug-iphonesimulator/Steady.app
+  xcrun simctl spawn "$udid" killall kbd 2>/dev/null || true
+  sleep 2
 
   # The test writes into the runner's own container; bring whatever it managed
   # to write back out, including the diagnostics a failed run leaves behind.

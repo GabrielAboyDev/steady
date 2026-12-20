@@ -13,6 +13,8 @@ scripts/build-app-preview.sh store/raw/iPad-Pro-13-inch-M5/preview.mov \
     store/iPad-Pro-13-inch-M5/app-preview.mp4 43 58 2.2 1200x1600
 scripts/upload-store-assets.py                 # dry run
 scripts/upload-store-assets.py --confirm       # upload to App Store Connect
+scripts/upload-store-assets.py --confirm --replace
+                                               # after a re-shoot: clear each set first
 ```
 
 The preview step is the only one with numbers to tune — start, length, speed,
@@ -25,7 +27,8 @@ check where the Practice pad appears before trusting the old numbers.)
 The uploader only ever writes to an **editable** version — it refuses to touch
 one that is live or in review — and it never submits anything for review. It
 skips files already on the listing, so re-running it adds rather than
-duplicates.
+duplicates. A re-shoot keeps the file names, so that skip would keep every old
+frame: pass `--replace` to delete what each set holds before uploading.
 
 ## App previews are not the screenshot size
 
@@ -52,7 +55,7 @@ in one place, re-run the compositor, done.
 |---|---|---|
 | iPhone 6.9″ screenshots | `iPhone-17-Pro-Max/01…06.png` | 1320 × 2868 |
 | iPhone 6.9″ app preview | `iPhone-17-Pro-Max/app-preview.mp4` | 1320 × 2868, 15–30s |
-| iPad 13″ screenshots | `iPad-Pro-13-inch-M5/01, 02, 05, 06.png` | 2064 × 2752 |
+| iPad 13″ screenshots | `iPad-Pro-13-inch-M5/01…06.png` | 2064 × 2752 |
 | iPad 13″ app preview | `iPad-Pro-13-inch-M5/app-preview.mp4` | 2064 × 2752, 15–30s |
 | App icon | `App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` | 1024 × 1024, no alpha |
 | Product page header | `creative/header-5244x2950.png` | 5244 × 2950 |
@@ -118,10 +121,19 @@ Two things the simulator will not do, both cosmetic:
   button and does not resolve contacts for its seeded threads, so the thread
   cannot be addressed to a name. Capturing on a physical device with real
   contacts would fix it.
-- **iPad stops at four frames.** XCUITest reports the keyboard surface's panel
-  toolbar as half a point above the screen there and then refuses to tap it,
-  so the Names and Phrases frames are iPhone-only. The capture detects this and
-  carries on rather than failing — see `panelsAreReachable`.
+- **iPad needs a coordinate tap for the suggestions.** XCUITest reports the
+  suggestion row in the keyboard extension's own coordinate space (y near
+  zero) and refuses to tap it, so the capture taps at the chip's x and a fixed
+  height above the space bar instead — see `tapOnScreen`.
+
+Two simulator set-up traps, both handled by the scripts now:
+
+- A simulator that has never had its keyboards changed has no `AppleKeyboards`
+  list, and the keyboard daemon drops an enabled keyboard whose app isn't
+  installed yet. `enable-keyboard-in-simulator.sh` creates a real list, and the
+  capture installs the app and restarts `kbd` before driving Messages.
+- Xcode 27 replaced Simulator.app with DeviceHub. The capture opens whichever
+  one exists, and the hardware-keyboard preference is written for both.
 
 ## The order matters
 

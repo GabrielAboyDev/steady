@@ -31,12 +31,26 @@ if [ ! -f "$PREFS" ]; then
   exit 1
 fi
 
+# A simulator that has never had its keyboards touched has no AppleKeyboards
+# entry at all, and "Add :AppleKeyboards:" then makes a dictionary rather than
+# a list — which iOS ignores. Start a real list, with the English keyboard first
+# the way Settings has it, whenever there isn't one.
+if ! /usr/libexec/PlistBuddy -c "Print :AppleKeyboards" "$PREFS" 2>/dev/null | head -1 | grep -q "Array"; then
+  /usr/libexec/PlistBuddy -c "Delete :AppleKeyboards" "$PREFS" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :AppleKeyboards array" "$PREFS"
+  /usr/libexec/PlistBuddy -c "Add :AppleKeyboards: string en_US@sw=QWERTY;hw=Automatic" "$PREFS"
+  echo "Started the keyboard list"
+fi
+
 if ! /usr/libexec/PlistBuddy -c "Print :AppleKeyboards" "$PREFS" | grep -q "$KEYBOARD_ID"; then
   /usr/libexec/PlistBuddy -c "Add :AppleKeyboards: string $KEYBOARD_ID" "$PREFS"
   echo "Added $KEYBOARD_ID to the keyboard list"
 else
   echo "$KEYBOARD_ID already in the keyboard list"
 fi
+
+/usr/libexec/PlistBuddy -c "Delete :AppleKeyboardsExpanded" "$PREFS" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Add :AppleKeyboardsExpanded bool true" "$PREFS"
 
 for key in DidShowContinuousPathIntroduction KeyboardDidShowProductivityTutorial \
            DidShowGestureKeyboardIntroduction KeyboardDidShowGestureKeyboardIntroduction; do
@@ -49,8 +63,12 @@ echo "Suppressed system keyboard intro screens"
 # `defaults` rather than editing the plist: cfprefsd caches the file and will
 # happily overwrite a direct edit, leaving the hardware keyboard connected and
 # no software keyboard ever appearing.
-defaults write com.apple.iphonesimulator DevicePreferences -dict-add "$DEVICE" \
-  '{ConnectHardwareKeyboard = 0;}'
+# Xcode 27 folded Simulator.app into DeviceHub (com.apple.dt.Devices), so set
+# it in both domains; whichever app is installed reads its own.
+for domain in com.apple.iphonesimulator com.apple.dt.Devices; do
+  defaults write "$domain" DevicePreferences -dict-add "$DEVICE" \
+    '{ConnectHardwareKeyboard = 0;}'
+done
 echo "Disabled hardware keyboard"
 
 xcrun simctl boot "$DEVICE"
