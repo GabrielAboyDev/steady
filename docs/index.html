@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Steady — an accessible iPhone keyboard that resizes its keys</title>
-<meta name="description" content="A free iPhone and iPad keyboard for people who miss keys — tremor, limited dexterity, one finger. After every letter, the keys that can still follow get bigger.">
+<title>Steady Keyboard: iPhone keyboard for shaky hands and tremor</title>
+<meta name="description" content="A free iPhone and iPad keyboard for shaky hands, tremor, arthritis and one-finger typing. After every letter, the keys that can come next get bigger.">
 <link rel="canonical" href="https://steadykeyboard.com/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="stylesheet" href="styles.css">
@@ -15,20 +15,20 @@
 <meta name="theme-color" content="#1C6E68">
 
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Steady">
+<meta property="og:site_name" content="Steady Keyboard">
 <meta property="og:locale" content="en_GB">
-<meta property="og:title" content="Steady — an accessible iPhone keyboard that resizes its keys">
+<meta property="og:title" content="Steady Keyboard: iPhone keyboard for shaky hands and tremor">
 <meta property="og:description" content="An iPhone and iPad keyboard for people who miss keys. The letters that can come next get bigger. Free, on-device, now in open beta.">
 <meta property="og:url" content="https://steadykeyboard.com/">
 <meta property="og:image" content="https://steadykeyboard.com/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Three iPhones showing Steady typing in Messages, filling in a phrase, and inserting a saved name.">
+<meta property="og:image:alt" content="Three iPhones showing Steady Keyboard typing in Messages, filling in a phrase, and inserting a saved name.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Steady — an accessible iPhone keyboard that resizes its keys">
+<meta name="twitter:title" content="Steady Keyboard: iPhone keyboard for shaky hands and tremor">
 <meta name="twitter:description" content="An iPhone and iPad keyboard for people who miss keys. The letters that can come next get bigger. Free, on-device, now in open beta.">
 <meta name="twitter:image" content="https://steadykeyboard.com/social-card.png">
-<meta name="twitter:image:alt" content="Three iPhones showing Steady typing in Messages, filling in a phrase, and inserting a saved name.">
+<meta name="twitter:image:alt" content="Three iPhones showing Steady Keyboard typing in Messages, filling in a phrase, and inserting a saved name.">
 
 <script type="application/ld+json">
 {
@@ -38,7 +38,7 @@
       "@type": "WebSite",
       "@id": "https://steadykeyboard.com/#website",
       "url": "https://steadykeyboard.com/",
-      "name": "Steady",
+      "name": "Steady Keyboard",
       "description": "An accessible iPhone and iPad keyboard that enlarges the keys that can come next.",
       "inLanguage": "en",
       "publisher": { "@id": "https://steadykeyboard.com/#publisher" }
@@ -46,7 +46,7 @@
     {
       "@type": "Organization",
       "@id": "https://steadykeyboard.com/#publisher",
-      "name": "Steady",
+      "name": "Steady Keyboard",
       "url": "https://steadykeyboard.com/",
       "logo": "https://steadykeyboard.com/icon.png",
       "sameAs": ["https://github.com/GabrielAboyDev/steady"]
@@ -54,10 +54,10 @@
     {
       "@type": "MobileApplication",
       "@id": "https://steadykeyboard.com/#app",
-      "name": "Steady",
-      "alternateName": "Steady Keyboard",
+      "name": "Steady Keyboard",
+      "alternateName": ["Steady", "Steady: Predictive Keyboard"],
       "url": "https://steadykeyboard.com/",
-      "description": "Steady is an iPhone and iPad keyboard for people who miss keys. After every letter it enlarges the letters that can still follow and removes the ones that cannot, so tap targets widen as the word narrows. Everything runs on the device.",
+      "description": "Steady Keyboard is an iPhone and iPad keyboard for people who miss keys, including people with shaky hands, tremor, arthritis or one-finger typing. After every letter it enlarges the letters that can still follow and removes the ones that cannot, so tap targets widen as the word narrows. Everything runs on the device.",
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "Keyboard",
       "operatingSystem": "iOS 16.0 or later",
@@ -72,9 +72,12 @@
       "featureList": [
         "Keys that can come next grow; keys that cannot shrink or leave the row",
         "Three resize strengths: off, medium and aggressive",
-        "Three large word-completion chips, never a silent autocorrect",
+        "Three large word-completion chips that go in only when tapped",
+        "Optional auto-correction that one backspace undoes",
         "Saved names that insert exactly as written",
         "Phrases with fill-in-the-blank slots",
+        "Blind mode: slide a finger to hear each key, tap with a second finger to type it",
+        "Light, dark and colour-vision key tints",
         "No network access, and \u201cAllow Full Access\u201d is optional"
       ],
       "offers": {
@@ -92,7 +95,7 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Who is Steady for?",
+          "name": "Who is Steady Keyboard for?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Anyone who misses keys on a touchscreen. It is built around hand tremor (whether from Parkinson\u2019s, essential tremor or another cause), limited dexterity, and one-finger or switch typing \u2014 the situations a fixed grid of small keys fights hardest. Steady is a typing aid, not a medical device, and makes no clinical claims."
@@ -124,10 +127,10 @@
         },
         {
           "@type": "Question",
-          "name": "Does Steady autocorrect what I type?",
+          "name": "Does Steady Keyboard autocorrect what I type?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Steady offers completions on three large chips and inserts one only if you tap it. It never silently rewrites a word you have already typed, so what lands in the field is what you chose."
+            "text": "It can, and it is your choice. Auto-correction is on by default, as on Apple\u2019s keyboard: it fixes a clear misspelling when you finish a word, and one press of delete straight afterwards puts back the word you typed. You can turn it off in the Steady app\u2019s Settings. Word completions wait on three large chips and go in only when you tap one."
           }
         },
         {
@@ -167,14 +170,14 @@
   <div class="wrap">
     <a class="brand" href="/">
       <img src="icon.png" alt="" width="30" height="30">
-      Steady
+      Steady Keyboard
     </a>
     <nav class="navlinks" aria-label="Site">
       <a href="#demo">Try it</a>
       <a href="#how">How it works</a>
+      <a href="#who">Who it’s for</a>
       <a href="#guides">Guides</a>
       <a href="#faq">FAQ</a>
-      <a href="#privacy">Privacy</a>
       <a href="support.html">Support</a>
     </nav>
     <a class="btn btn-primary btn-sm" href="https://testflight.apple.com/join/VVBRJSdn">Join the beta</a>
@@ -187,9 +190,10 @@
   <div class="wrap hero-grid">
     <div>
       <p class="badge"><span class="dot" aria-hidden="true"></span> Open beta — now on TestFlight</p>
-      <h1>The keys you need next get bigger.</h1>
-      <p class="lede">Steady is an iPhone and iPad keyboard for anyone who misses keys —
-      tremor, limited dexterity, one finger, a switch. After every letter it grows the
+      <h1><span class="h1-kicker">Steady Keyboard: the iPhone and iPad keyboard for shaky hands and tremor</span>
+      The keys you need next get bigger.</h1>
+      <p class="lede">Steady Keyboard is for anyone who misses keys: a hand tremor,
+      arthritis, limited dexterity, typing with one finger. After every letter it grows the
       letters that can still follow and clears away the ones that can’t, so your tap
       targets widen as the word narrows.</p>
       <div class="cta-row">
@@ -200,6 +204,10 @@
         <span>Free.</span> <span>iPhone and iPad, iOS 16 or later.</span>
         <span>No account.</span> <span>No network access.</span>
       </p>
+      <div class="qr-handoff">
+        <img src="testflight-qr.svg" width="120" height="120" alt="QR code that opens the Steady Keyboard TestFlight beta">
+        <p><strong>On a computer?</strong> Scan this with your iPhone or iPad camera to open the beta there. Setting it up for someone else? See the <a href="for-occupational-therapists.html">page for OTs and carers</a>.</p>
+      </div>
     </div>
 
     <div id="demo" class="demo-wrap" data-loading tabindex="0" role="group"
@@ -273,9 +281,10 @@
         already on its way to it.</p>
       </div>
       <div class="card">
-        <h3>Nothing is corrected behind your back</h3>
-        <p>Steady offers completions on three large chips. It never silently rewrites
-        a word you typed, so what lands in the field is what you chose.</p>
+        <h3>Corrections you can see and undo</h3>
+        <p>Completions wait on three large chips until you tap one. Auto-correction can
+        be switched off, and one press of delete straight afterwards puts
+        back the word you typed.</p>
       </div>
       <div class="card">
         <h3>You set how strong it is</h3>
@@ -294,38 +303,100 @@
   </div>
 </section>
 
-<section id="guides">
+<section id="who">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Who it’s for</p>
+      <h2>For people who miss keys, and the people who help them.</h2>
+      <p>Steady Keyboard is a typing aid, not a medical device. It is built around a few
+      situations where a grid of small keys gets in the way.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>Shaky hands and tremor</h3>
+        <p>Whether from Parkinson’s, essential tremor or another cause. Read
+        <a href="iphone-keyboard-for-tremors.html">typing with shaky hands</a> or
+        <a href="parkinsons-essential-tremor-iphone-typing.html">Parkinson’s and essential tremor</a>.</p>
+      </div>
+      <div class="card">
+        <h3>Arthritis and stiff fingers</h3>
+        <p>When small keys are hard to hit accurately and every extra tap counts. Read
+        <a href="typing-with-arthritis-iphone.html">typing with arthritis</a>.</p>
+      </div>
+      <div class="card">
+        <h3>MS, cerebral palsy, stroke and other conditions</h3>
+        <p>Anything that makes finger placement less precise. Bigger targets for the next
+        letter, and keys that never move.</p>
+      </div>
+      <div class="card">
+        <h3>One finger, a stylus or a pointer</h3>
+        <p>Every letter is its own reach, so fewer misses and fewer taps matter. Read
+        <a href="one-finger-typing-iphone-ipad.html">one-finger and switch typing</a>.</p>
+      </div>
+      <div class="card">
+        <h3>Switch users</h3>
+        <p>Steady Keyboard is designed for direct touch and has not been built or tested
+        for switch scanning yet. The <a href="one-finger-typing-iphone-ipad.html#switch">switch
+        section of our guide</a> covers the options that are.</p>
+      </div>
+      <div class="card">
+        <h3>OTs, carers and family</h3>
+        <p>Setting up a phone for someone else, often from a computer. The
+        <a href="for-occupational-therapists.html">page for occupational therapists</a> has
+        a printable setup sheet and a QR code.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="guides" class="alt">
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Guides</p>
       <h2>Typing guides for when the keys are hard to hit</h2>
-      <p>Practical help for typing on iPhone and iPad with a hand tremor, Parkinson’s,
-      essential tremor, limited dexterity or one finger, including the built-in iOS
-      settings that help, whichever keyboard you use.</p>
+      <p>Practical help for typing on iPhone and iPad with shaky hands, a tremor,
+      arthritis, limited dexterity or one finger, including the built-in iOS settings
+      that help, whichever keyboard you use.</p>
     </div>
     <div class="cards two">
       <div class="card guide-card">
-        <h3><a href="iphone-keyboard-for-tremors.html">Typing on iPhone with hand tremors</a></h3>
-        <p>Why shaky taps and small keys clash, and the settings, habits and keyboards
-        that make misses less frequent.</p>
+        <h3><a href="iphone-keyboard-for-tremors.html">Typing on iPhone with shaky hands or a tremor</a></h3>
+        <p>Why shaky taps and small keys clash, and the settings, habits and keyboards that make misses less frequent.</p>
         <p class="more" aria-hidden="true">Read the guide ›</p>
       </div>
       <div class="card guide-card">
         <h3><a href="parkinsons-essential-tremor-iphone-typing.html">Typing with Parkinson’s or essential tremor</a></h3>
-        <p>Practical, non-medical ways to keep typing on a phone or tablet: position,
-        settings, timing and voice.</p>
+        <p>Practical, non-medical ways to keep typing on a phone or tablet: position, settings, timing and voice.</p>
         <p class="more" aria-hidden="true">Read the guide ›</p>
       </div>
       <div class="card guide-card">
-        <h3><a href="one-finger-typing-iphone-ipad.html">One-finger typing on iPhone and iPad</a></h3>
-        <p>Setting up the device, keyboard settings that change things, and ways to
-        make every tap count.</p>
+        <h3><a href="typing-with-arthritis-iphone.html">Typing on iPhone with arthritis</a></h3>
+        <p>Stiff or sore fingers and small keys: setup, iOS settings and ways to type with fewer taps.</p>
+        <p class="more" aria-hidden="true">Read the guide ›</p>
+      </div>
+      <div class="card guide-card">
+        <h3><a href="one-finger-typing-iphone-ipad.html">One-finger and switch typing on iPhone and iPad</a></h3>
+        <p>Setting up the device, keyboard settings, a stylus, AssistiveTouch and Switch Control.</p>
+        <p class="more" aria-hidden="true">Read the guide ›</p>
+      </div>
+      <div class="card guide-card">
+        <h3><a href="make-iphone-keyboard-bigger.html">How to make the iPhone keyboard bigger</a></h3>
+        <p>Every built-in option, honestly, from Display Zoom to landscape, and where each one stops.</p>
         <p class="more" aria-hidden="true">Read the guide ›</p>
       </div>
       <div class="card guide-card">
         <h3><a href="ios-accessibility-settings-for-typing.html">iOS accessibility settings that help with typing</a></h3>
-        <p>Touch Accommodations, Hold Duration, Ignore Repeat, Display Zoom, Key Flicks,
-        dictation and Voice Control, explained.</p>
+        <p>Touch Accommodations, Hold Duration, Ignore Repeat, Display Zoom, Key Flicks, dictation and Voice Control, explained.</p>
+        <p class="more" aria-hidden="true">Read the guide ›</p>
+      </div>
+      <div class="card guide-card">
+        <h3><a href="keeble-superkeys-alternatives.html">Keeble and SuperKeys alternatives</a></h3>
+        <p>A fair look at three accessible iPhone keyboards, and which situations each one is built for.</p>
+        <p class="more" aria-hidden="true">Read the guide ›</p>
+      </div>
+      <div class="card guide-card">
+        <h3><a href="for-occupational-therapists.html">Steady Keyboard for occupational therapists</a></h3>
+        <p>A one-page brief for OTs and carers: who it suits, a printable setup sheet, privacy and feedback.</p>
         <p class="more" aria-hidden="true">Read the guide ›</p>
       </div>
     </div>
@@ -357,11 +428,11 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Questions</p>
-      <h2>Common questions about Steady</h2>
+      <h2>Common questions about Steady Keyboard</h2>
     </div>
     <div class="cards two">
       <div class="card">
-        <h3>Who is Steady for?</h3>
+        <h3>Who is Steady Keyboard for?</h3>
         <p>Anyone who misses keys on a touchscreen. It is built around hand tremor
         (whether from Parkinson’s, essential tremor or another cause), limited
         dexterity, and one-finger or switch typing — the situations a fixed grid of
@@ -387,10 +458,12 @@
         which anyone can join without an invite code.</p>
       </div>
       <div class="card">
-        <h3>Does Steady autocorrect what I type?</h3>
-        <p>No. Steady offers completions on three large chips and inserts one only if you
-        tap it. It never silently rewrites a word you have already typed, so what lands in
-        the field is what you chose.</p>
+        <h3>Does Steady Keyboard autocorrect what I type?</h3>
+        <p>It can, and it is your choice. Auto-correction is on by default, as on Apple’s
+        keyboard: it fixes a clear misspelling when you finish a word, and one press of
+        delete straight afterwards puts back the word you typed. You can turn it off in
+        the Steady app’s Settings.
+        Word completions wait on three large chips and go in only when you tap one.</p>
       </div>
       <div class="card">
         <h3>Does Steady collect any data?</h3>
@@ -451,9 +524,13 @@
   <div class="wrap">
     <div class="cta-block">
       <h2>Join the open beta</h2>
-      <p>Install TestFlight, tap the link, and Steady appears alongside your other
+      <p>Install Apple’s free TestFlight app, tap the link, and Steady Keyboard appears alongside your other
       keyboards. Three steps in Settings and you are typing on it.</p>
-      <a class="btn btn-primary" href="https://testflight.apple.com/join/VVBRJSdn">Get Steady on TestFlight</a>
+      <a class="btn btn-primary" href="https://testflight.apple.com/join/VVBRJSdn">Get Steady Keyboard on TestFlight</a>
+      <div class="qr-handoff">
+        <img src="testflight-qr.svg" width="120" height="120" alt="QR code that opens the Steady Keyboard TestFlight beta">
+        <p><strong>On a computer?</strong> Scan this with your iPhone or iPad camera to open the beta there.</p>
+      </div>
       <p style="margin:22px 0 0;font-size:15px">
         New to this? <a href="support.html">Read the setup guide</a> — it takes about a minute.
       </p>
@@ -465,15 +542,26 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <span class="brand">Steady</span>
+    <span class="brand">Steady Keyboard</span>
     <nav class="footer-links" aria-label="Footer">
-      <a href="support.html">Support</a>
       <a href="/#guides">Guides</a>
+      <a href="for-occupational-therapists.html">For OTs</a>
+      <a href="support.html">Support</a>
       <a href="/#faq">FAQ</a>
       <a href="privacy.html">Privacy</a>
       <a href="support.html#credits">Credits</a>
       <a href="https://testflight.apple.com/join/VVBRJSdn">TestFlight</a>
       <a href="https://github.com/GabrielAboyDev/steady">Source on GitHub</a>
+    </nav>
+    <nav class="footer-guides" aria-label="Guides">
+      <a href="iphone-keyboard-for-tremors.html">Shaky hands and tremor</a>
+      <a href="parkinsons-essential-tremor-iphone-typing.html">Parkinson’s and essential tremor</a>
+      <a href="typing-with-arthritis-iphone.html">Typing with arthritis</a>
+      <a href="one-finger-typing-iphone-ipad.html">One-finger and switch typing</a>
+      <a href="make-iphone-keyboard-bigger.html">Make the keyboard bigger</a>
+      <a href="ios-accessibility-settings-for-typing.html">iOS accessibility settings</a>
+      <a href="keeble-superkeys-alternatives.html">Keeble and SuperKeys alternatives</a>
+      <a href="for-occupational-therapists.html">For occupational therapists</a>
     </nav>
   </div>
 </footer>
