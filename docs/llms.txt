@@ -1,0 +1,33 @@
+# Steady Keyboard
+
+> Steady Keyboard is a free iPhone and iPad keyboard for people who miss keys: shaky hands, hand tremor (including Parkinson's and essential tremor), arthritis, limited dexterity from conditions such as cerebral palsy, MS or a stroke, and one-finger or stylus typing. After every letter it enlarges the keys that can still continue a real word and shrinks or removes the ones that cannot. Keys never change order. Everything runs on the device.
+
+Key facts: on the App Store since December 2026; free, with no account, subscription, ads or in-app purchases; iPhone and iPad with iOS 16 or later; English only; no networking code, so typing never leaves the device; "Allow Full Access" is optional and only needed for Blind mode to make sound in other apps. In the iOS keyboard list it appears as "Steady". Not to be confused with other apps that use the word "Steady".
+
+What it is not: a medical device (it makes no clinical claims), an AAC system, or a switch-scanning keyboard. It has not been designed or tested for Switch Control. Like every third-party iOS keyboard, it has no dictation key.
+
+Features: three resize strengths (Off, Medium, Aggressive); switches to hide or fade impossible keys and to enlarge likely ones; three large word-suggestion chips, browsed with arrow buttons or a swipe; saved Names that insert exactly as written; Phrases with fill-in-the-blank slots; Blind mode (slide one finger to hear each key, tap with a second finger to type it); light, dark and colour-vision key tints; optional haptic feedback; optional auto-correction that one delete undoes; a practice pad in the app.
+
+Install: https://apps.apple.com/app/steady-predictive-keyboard/id6822064753
+
+## Pages
+
+- [Home](https://steadykeyboard.com/): What Steady Keyboard does, a live keyboard demo that runs in the browser, who it is for, and FAQ.
+- [Support](https://steadykeyboard.com/support.html): Installing from the App Store, enabling the keyboard in iOS Settings, settings, troubleshooting and feedback.
+- [Privacy policy](https://steadykeyboard.com/privacy.html): Steady Keyboard collects no data and makes no network calls.
+- [For occupational therapists](https://steadykeyboard.com/for-occupational-therapists.html): One-page brief for OTs and carers: who it may and may not suit, settings, a printable setup sheet, privacy and feedback.
+
+## Guides
+
+- [Typing on iPhone with shaky hands or a tremor](https://steadykeyboard.com/iphone-keyboard-for-tremors.html): iOS touch settings, dictation, steadying the device, and what to look for in a keyboard.
+- [Typing with Parkinson's or essential tremor](https://steadykeyboard.com/parkinsons-essential-tremor-iphone-typing.html): Practical, non-medical tips on posture, settings, timing and voice.
+- [Typing on iPhone and iPad with arthritis](https://steadykeyboard.com/typing-with-arthritis-iphone.html): Setup, built-in iOS settings and ways to type with fewer taps.
+- [An accessible keyboard for limited dexterity and motor disabilities](https://steadykeyboard.com/accessible-iphone-keyboard-motor-disabilities.html): Typing with cerebral palsy, MS, a stroke, ALS, dystonia or ataxia: which iOS settings and keyboards match which difficulty.
+- [One-finger and switch typing on iPhone and iPad](https://steadykeyboard.com/one-finger-typing-iphone-ipad.html): Device setup, keyboard settings, stylus, AssistiveTouch and Switch Control.
+- [How to make the iPhone keyboard bigger](https://steadykeyboard.com/make-iphone-keyboard-bigger.html): Every built-in option (Display Zoom, landscape, iPad) and where each stops.
+- [iOS accessibility settings that help with typing](https://steadykeyboard.com/ios-accessibility-settings-for-typing.html): Touch Accommodations, Hold Duration, Ignore Repeat, Display Zoom, dictation and Voice Control.
+- [Keeble and SuperKeys alternatives](https://steadykeyboard.com/keeble-superkeys-alternatives.html): A comparison of Keeble, SuperKeys and Steady Keyboard, with facts from their App Store listings.
+
+## Source
+
+- [Source code on GitHub](https://github.com/GabrielAboyDev/steady)
