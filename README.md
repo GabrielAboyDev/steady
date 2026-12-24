@@ -2,7 +2,7 @@
 
 An iOS keyboard that reshapes itself as you type.
 
-**Now in open beta.** [Join on TestFlight](https://testflight.apple.com/join/VVBRJSdn) ·
+**Now on the App Store.** [Download Steady](https://apps.apple.com/app/steady-predictive-keyboard/id6822064753) ·
 [steady site](https://steadykeyboard.com/) ·
 [support](https://steadykeyboard.com/support.html) ·
 [privacy](https://steadykeyboard.com/privacy.html)
@@ -167,6 +167,6 @@ order the screens are visited in lives in `UITests/StoreCaptureTests.swift`.
 
 ## Status
 
-**Open beta**, distributed through TestFlight with a public link. The prediction engine, the
-dynamic keyboard, suggestion chips, settings, practice pad, names, and phrases are built and
-tested. English only. Not yet submitted to the App Store for public release.
+**Released.** Version 1.0 has been on the App Store since 2026-12-23. The prediction engine,
+the dynamic keyboard, suggestion chips, settings, practice pad, names, and phrases are built
+and tested. English only. The TestFlight beta is closed to new testers.
