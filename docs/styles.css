@@ -622,3 +622,107 @@ section[id], h2[id], h3[id], [id]:target { scroll-margin-top: 84px; }
 .guide-card:focus-within { outline: 3px solid var(--brand); outline-offset: 3px; }
 .guide-card h3 a:focus-visible { outline: none; }
 .guide-card .more { margin: 14px 0 0; font-weight: 600; color: var(--brand); }
+
+/* ---------- Keyword kicker inside the hero H1 ---------- */
+
+.hero h1 .h1-kicker {
+  display: block;
+  margin: 0 0 14px;
+  font-size: clamp(17px, 2vw, 20px);
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--brand-soft);
+}
+@media (prefers-color-scheme: dark) {
+  .hero h1 .h1-kicker { color: #D9EEEB; }
+}
+
+/* ---------- Desktop hand-off: scan the TestFlight link with a phone ----------
+   Shown only where a mouse or trackpad is the main pointer, which is where a
+   visitor can't tap the TestFlight link and land in the right place. */
+
+.qr-handoff { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 720px) {
+  .qr-handoff {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 440px;
+    margin: 20px 0 0;
+    padding: 12px 16px 12px 12px;
+    background: var(--raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    text-align: left;
+  }
+  .cta-block .qr-handoff { margin: 22px auto 0; }
+  .qr-handoff img {
+    flex: none;
+    width: 120px;
+    height: 120px;
+    background: #fff;
+    border-radius: 6px;
+  }
+  .qr-handoff p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .on-dark .qr-handoff { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); }
+  .on-dark .qr-handoff p, .on-dark .qr-handoff strong { color: #fff; }
+  .on-dark .qr-handoff a { color: #fff; }
+  .on-dark .qr-handoff img { padding: 6px; }
+}
+
+/* ---------- Footer guide links ---------- */
+
+.footer-guides {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+  font-size: 14.5px;
+}
+
+/* ---------- Tables in guides ---------- */
+
+.table-scroll { overflow-x: auto; margin: 18px 0 26px; }
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.doc th, .doc td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text-2);
+}
+.doc thead th { color: var(--text); border-bottom: 2px solid var(--rule-strong); }
+.doc tbody th { color: var(--text); font-weight: 700; }
+.doc caption { text-align: left; font-size: 14.5px; color: var(--text-3); padding-bottom: 8px; }
+
+/* ---------- Print (the OT setup sheet) ---------- */
+
+@media print {
+  .topbar, .site-footer, .skip, .toc, .no-print { display: none !important; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  .page-head { background: none !important; padding: 0 0 8pt; }
+  .page-head h1, .page-head p, .page-head .crumbs, .page-head a { color: #000 !important; }
+  .doc { padding: 0; }
+  .doc h2 { break-after: avoid; }
+  .qr-handoff {
+    display: flex !important;
+    align-items: center;
+    gap: 12pt;
+    margin: 12pt 0;
+    border: 1px solid #999;
+    padding: 8pt;
+    border-radius: 6pt;
+    break-inside: avoid;
+  }
+  .qr-handoff img { width: 1.2in; height: 1.2in; }
+  .qr-print-url { display: block !important; }
+  a { color: #000; }
+}
+.qr-print-url { display: none; }
